@@ -4,7 +4,7 @@
  */
 var st={campus:"館前分校",city:"台北市",prog:"退輔會"};
 var $=function(i){return document.getElementById(i)};
-function tabs(el,list,key){el.innerHTML="";list.forEach(function(v){var b=document.createElement("button");b.textContent=v;if(st[key]===v)b.className="on";b.onclick=function(){st[key]=v;if(key==="campus"){$("campusName").value=CAMPUS[v].name;$("campusAddr").value=CAMPUS[v].addr}init()};el.appendChild(b)})}
+function tabs(el,list,key){el.innerHTML="";list.forEach(function(v){var b=document.createElement("button");b.textContent=v;if(st[key]===v)b.className="on";b.onclick=function(){st[key]=v;if(key==="campus"){$("campusName").value=CAMPUS[v].name;$("campusAddr").value=CAMPUS[v].addr;$("campusLic").value=CAMPUS[v].lic||""}init()};el.appendChild(b)})}
 function init(){tabs($("cityTabs"),["台北市","新北市"],"city");tabs($("campusTabs"),Object.keys(CAMPUS),"campus");tabs($("progTabs"),["退輔會","二度就業婦女自主訓練"],"prog");showMeta();applyProg()}
 function cur(){var ds=[],lb="";"日一二三四五六".split("").forEach(function(n,i){var e=$("d"+i);if(e&&e.checked){ds.push(i);lb+=n}});var t=st.prog==="退輔會",n=parseInt($("csess").value,10);return{name:($("cname").value==="__other"?$("cother").value:$("cname").value).trim(),sessions:n,hours:n*(t?3:2),days:ds,dayLabel:lb,fee:t?40000:0}}
 function fillCourses(){if(st._p===st.prog)return;st._p=st.prog;var c=$("cname");c.innerHTML='<option value="">請選擇課程</option>';(st.prog==="退輔會"?COURSE_LIST:COURSE_LIST2).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=k;c.appendChild(o)});var oo=document.createElement("option");oo.value="__other";oo.textContent="其他（自行輸入課程名稱）";c.appendChild(oo);$("cother").style.display="none";$("syl").value="";$("out").innerHTML="";if(typeof setPdf==="function")setPdf()}
@@ -13,6 +13,10 @@ function showMeta(){if($("dayBox").innerHTML)return;var h="";"日一二三四五
 function parseRoc(s){s=String(s||"").replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)}).replace(/[年月\/／\-－．。\s]+/g,".").replace(/日/g,"").replace(/[^0-9.]/g,"").replace(/\.+$/,"");var y,m,d,p;if(s.indexOf(".")>-1){p=s.split(".").map(Number);y=p[0];m=p[1];d=p[2]}else if(s.length===6){y=+s.slice(0,2);m=+s.slice(2,4);d=+s.slice(4,6)}else if(s.length===7){y=+s.slice(0,3);m=+s.slice(3,5);d=+s.slice(5,7)}else return null;if(!y||!m||!d)return null;return new Date(y+1911,m-1,d)}
 function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function roc(d){return "民國 "+(d.getFullYear()-1911)+" 年 "+(d.getMonth()+1)+" 月 "+d.getDate()+" 日"}
+var WM=window.WM_SRC||"assets/watermark.jpg";
+function ymd(d){return{y:d.getFullYear()-1911,m:d.getMonth()+1,d:d.getDate()}}
+function fitCert(){var l=document.querySelectorAll("#out .cert");for(var i=0;i<l.length;i++)l[i].style.setProperty("--k",(l[i].clientWidth/1067).toFixed(4))}
+window.addEventListener("resize",fitCert);
 function esc(s){return String(s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
 function warn(m){var e=$("err");e.textContent=m;try{e.scrollIntoView({block:"center"})}catch(x){}}
 function build(){
@@ -33,13 +37,22 @@ function build(){
  '<div class="doc"><h2 style="text-align:center;margin-top:0">'+esc(c.name)+'　課程時間表</h2>'+
  '<p>申請地區：'+st.city+'｜上課分校：'+camp+'<br>訓練類別：'+tag+'｜課程：'+esc(c.name)+'｜學員：'+esc($("name").value)+'（學號 '+esc($("sid").value)+'）<br>'+(c.fee?'課程費用：NT$ '+c.fee.toLocaleString()+'｜':'')+'共 '+c.sessions+' 堂 '+c.hours+' 小時｜上課日：'+c.dayLabel+'<br>訓練期間：'+roc(sd)+' 至 '+roc(end)+'</p>'+
  '<div class="scroll"><table><tr><th>堂次</th><th>日期</th><th>星期</th><th>時數</th><th>課綱內容</th></tr>'+rows+'</table></div></div>'+
- '<div class="doc"><div class="cert"><div style="font-size:20px">聯成電腦股份有限公司</div><h2>結業證書</h2>'+
- '<p>茲證明 <b>'+esc($("name").value)+'</b>（學號：'+esc($("sid").value)+'；身分證字號：'+esc($("pid").value)+(b?'；出生：'+roc(b):'')+'）參加本機構辦理之「'+esc(c.name)+'」（'+tag+'），訓練期間自'+roc(sd)+'起至'+roc(end)+'止，共計 '+c.sessions+' 堂、'+c.hours+' 小時，經考核成績合格，准予結業，特此證明。</p>'+
- '<div class="sig">聯成電腦股份有限公司<br>'+roc(cd)+'</div></div></div>';
- setPdf();
+ '<div class="doc"><div class="cert"><img class="wm" src="'+WM+'" alt="">'+
+ '<h2>結 訓 證 明</h2><div class="lic">'+esc($("campusLic").value)+'</div>'+
+ '<p>茲證明參訓學員 <u>'+esc($("name").value)+'</u> （身分證：<u>'+esc($("pid").value)+'</u>）出生日期：民國 <u>'+(b?ymd(b).y:'')+'</u> 年 <u>'+(b?ymd(b).m:'')+'</u> 月 <u>'+(b?ymd(b).d:'')+'</u> 日</p>'+
+ '<p>參加 本中心電腦培訓 <u>'+esc(c.name)+'</u> 課程，茲將詳細之訓練項目說明如下：</p>'+
+ '<p>一、培訓類別：'+tag+'</p>'+
+ '<p>二、培訓時間：每週'+c.dayLabel.split("").join("、")+'，共 '+c.sessions+' 堂、'+c.hours+' 小時</p>'+
+ '<p>三、培訓地點：'+camp+(addr?'（'+addr+'）':'')+'</p>'+
+ '<p>四、開訓日期：'+roc(sd)+'</p>'+
+ '<p>五、結訓日期：'+roc(end)+'</p>'+
+ '<p>培訓期滿，特核發結訓證明。</p>'+
+ '<div class="co">聯成電腦股份有限公司</div>'+
+ '<div class="dt"><span>中華民國</span><span>'+ymd(cd).y+' 年</span><span>'+ymd(cd).m+' 月</span><span>'+ymd(cd).d+' 日</span></div></div></div>';
+ setPdf();fitCert();
  $("out").scrollIntoView({behavior:"smooth"});
 }
-$("hol").value=HOL;$("campusName").value=CAMPUS[st.campus].name;$("campusAddr").value=CAMPUS[st.campus].addr;
+$("hol").value=HOL;$("campusName").value=CAMPUS[st.campus].name;$("campusAddr").value=CAMPUS[st.campus].addr;$("campusLic").value=CAMPUS[st.campus].lic||"";
 
 $("cname").onchange=function(){var k=this.value;$("cother").style.display=k==="__other"?"":"none";$("syl").value=SYL[k]?SYL[k].join("\n"):""};
 var dl=null,standalone=!(window.claude&&window.claude.use);
@@ -54,7 +67,7 @@ function fname(s){return String(s).replace(/[^\u4e00-\u9fa5A-Za-z0-9_ ().-]+/g,"
 async function makePdf(){
  var docs=$("out").querySelectorAll(".doc");if(!docs.length)return null;
  var host=document.createElement("div");host.style.cssText="position:fixed;left:-10000px;top:0;width:794px;background:#fff";
- docs.forEach(function(d){var c=d.cloneNode(true),ls=!!d.querySelector(".cert");c.style.cssText=(ls?"width:1123px;height:794px;":"width:794px;")+"box-sizing:border-box;margin:0;border:0;border-radius:0;page-break-after:auto";var ct=c.querySelector(".cert");if(ct){ct.style.aspectRatio="auto";ct.style.height="100%"}host.appendChild(c)});
+ docs.forEach(function(d){var c=d.cloneNode(true),ls=!!d.querySelector(".cert");c.style.cssText=(ls?"width:1123px;height:794px;":"width:794px;")+"box-sizing:border-box;margin:0;border:0;border-radius:0;page-break-after:auto";var ct=c.querySelector(".cert");if(ct){ct.style.aspectRatio="auto";ct.style.height="100%";ct.style.setProperty("--k","1")}host.appendChild(c)});
  document.body.appendChild(host);
  try{
   if(document.fonts&&document.fonts.ready)await document.fonts.ready;
