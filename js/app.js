@@ -4,7 +4,7 @@
  */
 var st={campus:"館前分校",city:"台北市",prog:"退輔會"};
 var $=function(i){return document.getElementById(i)};
-function tabs(el,list,key){el.innerHTML="";list.forEach(function(v){var b=document.createElement("button");b.textContent=v;if(st[key]===v)b.className="on";b.onclick=function(){st[key]=v;if(key==="campus"){$("campusName").value=CAMPUS[v].name;$("campusAddr").value=CAMPUS[v].addr;$("campusLic").value=CAMPUS[v].lic||""}init()};el.appendChild(b)})}
+function tabs(el,list,key){el.innerHTML="";list.forEach(function(v){var b=document.createElement("button");b.textContent=v;if(st[key]===v)b.className="on";b.onclick=function(){st[key]=v;if(key==="campus"){$("campusName").value=CAMPUS[v].name;$("campusAddr").value=CAMPUS[v].addr;$("campusLic").value=CAMPUS[v].lic||"";$("campusFull").value=CAMPUS[v].full||""}init()};el.appendChild(b)})}
 function init(){tabs($("cityTabs"),["台北市","新北市"],"city");tabs($("campusTabs"),Object.keys(CAMPUS),"campus");tabs($("progTabs"),["退輔會","二度就業婦女自主訓練"],"prog");showMeta();applyProg()}
 function cur(){var ds=[],lb="";"日一二三四五六".split("").forEach(function(n,i){var e=$("d"+i);if(e&&e.checked){ds.push(i);lb+=n}});var t=st.prog==="退輔會",n=parseInt($("csess").value,10);return{name:($("cname").value==="__other"?$("cother").value:$("cname").value).trim(),sessions:n,hours:n*(t?3:2),days:ds,dayLabel:lb,fee:t?40000:0}}
 function fillCourses(){if(st._p===st.prog)return;st._p=st.prog;var c=$("cname");c.innerHTML='<option value="">請選擇課程</option>';(st.prog==="退輔會"?COURSE_LIST:COURSE_LIST2).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=k;c.appendChild(o)});var oo=document.createElement("option");oo.value="__other";oo.textContent="其他（自行輸入課程名稱）";c.appendChild(oo);$("cother").style.display="none";$("syl").value="";$("out").innerHTML="";if(typeof setPdf==="function")setPdf()}
@@ -15,6 +15,8 @@ function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"
 function roc(d){return "民國 "+(d.getFullYear()-1911)+" 年 "+(d.getMonth()+1)+" 月 "+d.getDate()+" 日"}
 var WM=window.WM_SRC||"assets/watermark.jpg";
 function ymd(d){return{y:d.getFullYear()-1911,m:d.getMonth()+1,d:d.getDate()}}
+function rocB(d){var x=ymd(d);return '民國 <b>'+x.y+'</b> 年 <b>'+x.m+'</b> 月 <b>'+x.d+'</b> 日'}
+function dtLine(d){var x=ymd(d),t='中華民國'.split('').map(function(ch){return '<span>'+ch+'</span>'}).join('');return '<div class="dt">'+t+'<span><b>'+x.y+'</b></span><span>年</span><span><b>'+x.m+'</b></span><span>月</span><span><b>'+x.d+'</b></span><span>日</span></div>'}
 function fitCert(){var l=document.querySelectorAll("#out .cert");for(var i=0;i<l.length;i++)l[i].style.setProperty("--k",(l[i].clientWidth/1067).toFixed(4))}
 window.addEventListener("resize",fitCert);
 function esc(s){return String(s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
@@ -31,28 +33,28 @@ function build(){
  while(list.length<c.sessions){if(c.days.indexOf(d.getDay())>-1&&!hol[iso(d)])list.push(new Date(d));d.setDate(d.getDate()+1)}
  var end=list[list.length-1],cd=parseRoc($("certDate").value)||end;
  var rows="";list.forEach(function(x,i){rows+="<tr><td>"+(i+1)+"</td><td>"+roc(x)+"</td><td>"+wk[x.getDay()]+"</td><td>"+per+"</td><td style=\"text-align:left\">"+esc(($("syl").value.split("\n")[i]||"").trim())+"</td></tr>"});
- var camp=esc($("campusName").value),addr=esc($("campusAddr").value),tag=st.prog==="退輔會"?"退輔會課程":"二度就業婦女自主訓練";
+ var full=esc($("campusFull").value||$("campusName").value),camp=esc($("campusName").value),addr=esc($("campusAddr").value),tag=st.prog==="退輔會"?"退輔會課程":"二度就業婦女自主訓練";
  var b=parseRoc($("birth").value);
  $("out").innerHTML=
  '<div class="doc"><h2 style="text-align:center;margin-top:0">'+esc(c.name)+'　課程時間表</h2>'+
- '<p>申請地區：'+st.city+'｜上課分校：'+camp+'<br>訓練類別：'+tag+'｜課程：'+esc(c.name)+'｜學員：'+esc($("name").value)+'（學號 '+esc($("sid").value)+'）<br>'+(c.fee?'課程費用：NT$ '+c.fee.toLocaleString()+'｜':'')+'共 '+c.sessions+' 堂 '+c.hours+' 小時｜上課日：'+c.dayLabel+'<br>訓練期間：'+roc(sd)+' 至 '+roc(end)+'</p>'+
+ '<p>培訓機構：'+full+'<br>申請地區：'+st.city+'｜上課分校：'+camp+'<br>訓練類別：'+tag+'｜課程：'+esc(c.name)+'｜學員：'+esc($("name").value)+'（學號 '+esc($("sid").value)+'）<br>'+(c.fee?'課程費用：NT$ '+c.fee.toLocaleString()+'｜':'')+'共 '+c.sessions+' 堂 '+c.hours+' 小時｜上課日：'+c.dayLabel+'<br>訓練期間：'+roc(sd)+' 至 '+roc(end)+'</p>'+
  '<div class="scroll"><table><tr><th>堂次</th><th>日期</th><th>星期</th><th>時數</th><th>課綱內容</th></tr>'+rows+'</table></div></div>'+
  '<div class="doc"><div class="cert"><img class="wm" src="'+WM+'" alt="">'+
  '<h2>結 訓 證 明</h2><div class="lic">'+esc($("campusLic").value)+'</div>'+
- '<p>茲證明參訓學員 <u>'+esc($("name").value)+'</u> （身分證：<u>'+esc($("pid").value)+'</u>）出生日期：民國 <u>'+(b?ymd(b).y:'')+'</u> 年 <u>'+(b?ymd(b).m:'')+'</u> 月 <u>'+(b?ymd(b).d:'')+'</u> 日</p>'+
+ '<p>茲證明參訓學員 <u>'+esc($("name").value)+'</u> （身分證：<u>'+esc($("pid").value)+'</u>）出生日期：民國 <u><b>'+(b?ymd(b).y:'')+'</b></u> 年 <u><b>'+(b?ymd(b).m:'')+'</b></u> 月 <u><b>'+(b?ymd(b).d:'')+'</b></u> 日</p>'+
  '<p>參加 本中心電腦培訓 <u>'+esc(c.name)+'</u> 課程，茲將詳細之訓練項目說明如下：</p>'+
  '<p>一、培訓類別：'+tag+'</p>'+
  '<p>二、培訓時間：每週'+c.dayLabel.split("").join("、")+'，共 '+c.sessions+' 堂、'+c.hours+' 小時</p>'+
  '<p>三、培訓地點：'+camp+(addr?'（'+addr+'）':'')+'</p>'+
- '<p>四、開訓日期：'+roc(sd)+'</p>'+
- '<p>五、結訓日期：'+roc(end)+'</p>'+
+ '<p>四、開訓日期：'+rocB(sd)+'</p>'+
+ '<p>五、結訓日期：'+rocB(end)+'</p>'+
  '<p>培訓期滿，特核發結訓證明。</p>'+
- '<div class="co">聯成電腦股份有限公司</div>'+
- '<div class="dt"><span>中華民國</span><span>'+ymd(cd).y+' 年</span><span>'+ymd(cd).m+' 月</span><span>'+ymd(cd).d+' 日</span></div></div></div>';
+ '<div class="co">'+full+'</div>'+
+ dtLine(cd)+'</div></div>';
  setPdf();fitCert();
  $("out").scrollIntoView({behavior:"smooth"});
 }
-$("hol").value=HOL;$("campusName").value=CAMPUS[st.campus].name;$("campusAddr").value=CAMPUS[st.campus].addr;$("campusLic").value=CAMPUS[st.campus].lic||"";
+$("hol").value=HOL;$("campusName").value=CAMPUS[st.campus].name;$("campusAddr").value=CAMPUS[st.campus].addr;$("campusLic").value=CAMPUS[st.campus].lic||"";$("campusFull").value=CAMPUS[st.campus].full||"";
 
 $("cname").onchange=function(){var k=this.value;$("cother").style.display=k==="__other"?"":"none";$("syl").value=SYL[k]?SYL[k].join("\n"):""};
 var dl=null,standalone=!(window.claude&&window.claude.use);
