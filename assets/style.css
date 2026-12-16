@@ -34,8 +34,8 @@ th,td{border:1px solid var(--line);padding:5px 8px;text-align:center}
 .cert p{font-size:calc(23px*var(--k));line-height:1.9;margin:0;text-align:left}
 .cert u{text-decoration:none;border-bottom:1px solid #000;padding:0 .35em;min-width:2.2em;display:inline-block;text-align:center;line-height:1.5}
 .cert .co{text-align:center;font-size:calc(29px*var(--k));margin-top:calc(22px*var(--k))}
-.cert .co{line-height:1.4}
 .cert b{font-weight:700}
-.cert .dt{display:flex;justify-content:center;align-items:baseline;gap:.55em;font-size:calc(24px*var(--k));margin-top:calc(14px*var(--k))}
+.cert .dt{display:flex;justify-content:space-between;font-size:calc(23px*var(--k));margin-top:calc(12px*var(--k))}
+.cert .dt span{flex:0 0 1em;text-align:center}
 .note{color:var(--mut);font-size:13px}
 @media print{body{background:#fff}.wrap{padding:0}.noprint{display:none!important}.doc{border:0;padding:0;margin:0;page-break-after:always}.cert{min-height:90vh}}

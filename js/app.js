@@ -15,8 +15,12 @@ function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"
 function roc(d){return "民國 "+(d.getFullYear()-1911)+" 年 "+(d.getMonth()+1)+" 月 "+d.getDate()+" 日"}
 var WM=window.WM_SRC||"assets/watermark.jpg";
 function ymd(d){return{y:d.getFullYear()-1911,m:d.getMonth()+1,d:d.getDate()}}
-function rocB(d){var x=ymd(d);return '民國 <b>'+x.y+'</b> 年 <b>'+x.m+'</b> 月 <b>'+x.d+'</b> 日'}
-function dtLine(d){var x=ymd(d),t='中華民國'.split('').map(function(ch){return '<span>'+ch+'</span>'}).join('');return '<div class="dt">'+t+'<span><b>'+x.y+'</b></span><span>年</span><span><b>'+x.m+'</b></span><span>月</span><span><b>'+x.d+'</b></span><span>日</span></div>'}
+function dtLine(d){
+ /* 落款日期：中 華 民 國 1 1 6 年 0 1 月 2 0 日（每個字等距、月日補零，數字粗體） */
+ var x=ymd(d),p=function(n){return n<10?"0"+n:""+n};
+ var t="中華民國"+x.y+"年"+p(x.m)+"月"+p(x.d)+"日";
+ return '<div class="dt">'+t.split("").map(function(ch){return /[0-9]/.test(ch)?'<span><b>'+ch+'</b></span>':'<span>'+ch+'</span>'}).join("")+'</div>';
+}
 function fitCert(){var l=document.querySelectorAll("#out .cert");for(var i=0;i<l.length;i++)l[i].style.setProperty("--k",(l[i].clientWidth/1067).toFixed(4))}
 window.addEventListener("resize",fitCert);
 function esc(s){return String(s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
@@ -41,13 +45,13 @@ function build(){
  '<div class="scroll"><table><tr><th>堂次</th><th>日期</th><th>星期</th><th>時數</th><th>課綱內容</th></tr>'+rows+'</table></div></div>'+
  '<div class="doc"><div class="cert"><img class="wm" src="'+WM+'" alt="">'+
  '<h2>結 訓 證 明</h2><div class="lic">'+esc($("campusLic").value)+'</div>'+
- '<p>茲證明參訓學員 <u>'+esc($("name").value)+'</u> （身分證：<u>'+esc($("pid").value)+'</u>）出生日期：民國 <u><b>'+(b?ymd(b).y:'')+'</b></u> 年 <u><b>'+(b?ymd(b).m:'')+'</b></u> 月 <u><b>'+(b?ymd(b).d:'')+'</b></u> 日</p>'+
+ '<p>茲證明參訓學員 <u>'+esc($("name").value)+'</u> （身分證：<u>'+esc($("pid").value)+'</u>）出生日期：民國 <u>'+(b?ymd(b).y:'')+'</u> 年 <u>'+(b?ymd(b).m:'')+'</u> 月 <u>'+(b?ymd(b).d:'')+'</u> 日</p>'+
  '<p>參加 本中心電腦培訓 <u>'+esc(c.name)+'</u> 課程，茲將詳細之訓練項目說明如下：</p>'+
  '<p>一、培訓類別：'+tag+'</p>'+
  '<p>二、培訓時間：每週'+c.dayLabel.split("").join("、")+'，共 '+c.sessions+' 堂、'+c.hours+' 小時</p>'+
  '<p>三、培訓地點：'+camp+(addr?'（'+addr+'）':'')+'</p>'+
- '<p>四、開訓日期：'+rocB(sd)+'</p>'+
- '<p>五、結訓日期：'+rocB(end)+'</p>'+
+ '<p>四、開訓日期：'+roc(sd)+'</p>'+
+ '<p>五、結訓日期：'+roc(end)+'</p>'+
  '<p>培訓期滿，特核發結訓證明。</p>'+
  '<div class="co">'+full+'</div>'+
  dtLine(cd)+'</div></div>';
