@@ -37,21 +37,23 @@ function build(){
  while(list.length<c.sessions){if(c.days.indexOf(d.getDay())>-1&&!hol[iso(d)])list.push(new Date(d));d.setDate(d.getDate()+1)}
  var end=list[list.length-1],cd=parseRoc($("certDate").value)||end;
  var rows="";list.forEach(function(x,i){rows+="<tr><td>"+(i+1)+"</td><td>"+roc(x)+"</td><td>"+wk[x.getDay()]+"</td><td>"+per+"</td><td style=\"text-align:left\">"+esc(($("syl").value.split("\n")[i]||"").trim())+"</td></tr>"});
- var full=esc($("campusFull").value||$("campusName").value),camp=esc($("campusName").value),addr=esc($("campusAddr").value),tag=st.prog==="退輔會"?"退輔會課程":"二度就業婦女自主訓練";
+ var full=esc($("campusFull").value||$("campusName").value),camp=esc($("campusName").value),addr=esc($("campusAddr").value),tag=st.prog==="退輔會"?(CERT_COURSES.indexOf(c.name)>-1?"證照培訓課程":"電腦AI就職培訓課程"):"";
  var b=parseRoc($("birth").value);
+ /* 一、二、三…：二度就業沒有「培訓類別」，編號自動往前 */
+ var rows=[];if(tag)rows.push("培訓類別："+tag);
+ rows.push("培訓時間：每週"+c.dayLabel.split("").join("、")+"，共 "+c.sessions+" 堂、"+c.hours+" 小時");
+ rows.push("培訓地點："+camp+(addr?"（"+addr+"）":""));
+ rows.push("開訓日期："+roc(sd));rows.push("結訓日期："+roc(end));
+ var cn="一二三四五".split(""),itemsHtml=rows.map(function(t,k){return "<p>"+cn[k]+"、"+t+"</p>"}).join("");
  $("out").innerHTML=
  '<div class="doc"><h2 style="text-align:center;margin-top:0">'+esc(c.name)+'　課程時間表</h2>'+
- '<p>培訓機構：'+full+'<br>申請地區：'+st.city+'｜上課分校：'+camp+'<br>訓練類別：'+tag+'｜課程：'+esc(c.name)+'｜學員：'+esc($("name").value)+'（學號 '+esc($("sid").value)+'）<br>'+(c.fee?'課程費用：NT$ '+c.fee.toLocaleString()+'｜':'')+'共 '+c.sessions+' 堂 '+c.hours+' 小時｜上課日：'+c.dayLabel+'<br>訓練期間：'+roc(sd)+' 至 '+roc(end)+'</p>'+
+ '<p>培訓機構：'+full+'<br>申請地區：'+st.city+'｜上課分校：'+camp+'<br>'+(tag?'培訓類別：'+tag+'｜':'')+'課程：'+esc(c.name)+'｜學員：'+esc($("name").value)+'（學號 '+esc($("sid").value)+'）<br>'+(c.fee?'課程費用：NT$ '+c.fee.toLocaleString()+'｜':'')+'共 '+c.sessions+' 堂 '+c.hours+' 小時｜上課日：'+c.dayLabel+'<br>訓練期間：'+roc(sd)+' 至 '+roc(end)+'</p>'+
  '<div class="scroll"><table><tr><th>堂次</th><th>日期</th><th>星期</th><th>時數</th><th>課綱內容</th></tr>'+rows+'</table></div></div>'+
  '<div class="doc"><div class="cert"><img class="wm" src="'+WM+'" alt="">'+
  '<h2>結 訓 證 明</h2><div class="lic">'+esc($("campusLic").value)+'</div>'+
  '<p>茲證明參訓學員 <u>'+esc($("name").value)+'</u> （身分證：<u>'+esc($("pid").value)+'</u>）出生日期：民國 <u>'+(b?ymd(b).y:'')+'</u> 年 <u>'+(b?ymd(b).m:'')+'</u> 月 <u>'+(b?ymd(b).d:'')+'</u> 日</p>'+
  '<p>參加 本中心電腦培訓 <u>'+esc(c.name)+'</u> 課程，茲將詳細之訓練項目說明如下：</p>'+
- '<p>一、培訓類別：'+tag+'</p>'+
- '<p>二、培訓時間：每週'+c.dayLabel.split("").join("、")+'，共 '+c.sessions+' 堂、'+c.hours+' 小時</p>'+
- '<p>三、培訓地點：'+camp+(addr?'（'+addr+'）':'')+'</p>'+
- '<p>四、開訓日期：'+roc(sd)+'</p>'+
- '<p>五、結訓日期：'+roc(end)+'</p>'+
+ itemsHtml+
  '<p>培訓期滿，特核發結訓證明。</p>'+
  '<div class="co">'+full+'</div>'+
  dtLine(cd)+'</div></div>';

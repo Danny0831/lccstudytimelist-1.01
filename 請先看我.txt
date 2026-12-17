@@ -1,0 +1,8 @@
+這個更新包只有 3 個檔案：
+CHANGELOG.md
+js/app.js
+js/data/courses.js
+
+用法：把這 3 個檔案複製到您的專案資料夾（GitHub\lccstudytimelist），保持 js 資料夾的位置，選「取代」。
+不要動 .git 資料夾。
+複製後在 GitHub Desktop 的 Changes 會出現 3 個修改的檔案，填說明、Commit、Push。
