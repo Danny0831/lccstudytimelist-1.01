@@ -1,8 +1,9 @@
-這個更新包只有 3 個檔案：
-CHANGELOG.md
-js/app.js
-js/data/courses.js
+這個更新包有 3 個檔案：
+CHANGELOG.md（放在專案最外層）
+js/app.js（放進 js 資料夾）
+js/data/courses.js（放進 js/data 資料夾）
 
-用法：把這 3 個檔案複製到您的專案資料夾（GitHub\lccstudytimelist），保持 js 資料夾的位置，選「取代」。
+這是修正版：包含「培訓類別」的更新，以及修正課表表格消失的問題。
+如果您之前已經複製過上一個更新包，請用這一包再取代一次。
 不要動 .git 資料夾。
-複製後在 GitHub Desktop 的 Changes 會出現 3 個修改的檔案，填說明、Commit、Push。
+複製後在 GitHub Desktop 的 Changes 會出現修改的檔案，填說明、Commit、Push。

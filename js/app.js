@@ -40,11 +40,11 @@ function build(){
  var full=esc($("campusFull").value||$("campusName").value),camp=esc($("campusName").value),addr=esc($("campusAddr").value),tag=st.prog==="退輔會"?(CERT_COURSES.indexOf(c.name)>-1?"證照培訓課程":"電腦AI就職培訓課程"):"";
  var b=parseRoc($("birth").value);
  /* 一、二、三…：二度就業沒有「培訓類別」，編號自動往前 */
- var rows=[];if(tag)rows.push("培訓類別："+tag);
- rows.push("培訓時間：每週"+c.dayLabel.split("").join("、")+"，共 "+c.sessions+" 堂、"+c.hours+" 小時");
- rows.push("培訓地點："+camp+(addr?"（"+addr+"）":""));
- rows.push("開訓日期："+roc(sd));rows.push("結訓日期："+roc(end));
- var cn="一二三四五".split(""),itemsHtml=rows.map(function(t,k){return "<p>"+cn[k]+"、"+t+"</p>"}).join("");
+ var its=[];if(tag)its.push("培訓類別："+tag);
+ its.push("培訓時間：每週"+c.dayLabel.split("").join("、")+"，共 "+c.sessions+" 堂、"+c.hours+" 小時");
+ its.push("培訓地點："+camp+(addr?"（"+addr+"）":""));
+ its.push("開訓日期："+roc(sd));its.push("結訓日期："+roc(end));
+ var cn="一二三四五".split(""),itemsHtml=its.map(function(t,k){return "<p>"+cn[k]+"、"+t+"</p>"}).join("");
  $("out").innerHTML=
  '<div class="doc"><h2 style="text-align:center;margin-top:0">'+esc(c.name)+'　課程時間表</h2>'+
  '<p>培訓機構：'+full+'<br>申請地區：'+st.city+'｜上課分校：'+camp+'<br>'+(tag?'培訓類別：'+tag+'｜':'')+'課程：'+esc(c.name)+'｜學員：'+esc($("name").value)+'（學號 '+esc($("sid").value)+'）<br>'+(c.fee?'課程費用：NT$ '+c.fee.toLocaleString()+'｜':'')+'共 '+c.sessions+' 堂 '+c.hours+' 小時｜上課日：'+c.dayLabel+'<br>訓練期間：'+roc(sd)+' 至 '+roc(end)+'</p>'+
